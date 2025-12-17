@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personalized Feedback</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 30px;
+      font-size: 2em;
+    }
+
+    .feedback-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 1.3em;
+      color: #007bff;
+      margin-top: 25px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 5px;
+    }
+
+    ul {
+      margin: 10px 0 20px 20px;
+      padding: 0;
+      list-style-type: disc;
+    }
+
+    li {
+      margin-bottom: 10px;
+      font-size: 1em;
+      color: #555;
+    }
+
+    .highlight {
+      background-color: #e6f0ff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .feedback-card {
+        padding: 20px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Personalized Feedback</h1>
+  <div class="feedback-card" id="result"></div>
+</div>
+
+<script>
+  const analysis = localStorage.getItem("analysis") || "No feedback available.";
+
+  function cleanAnalysis(text) {
+    if (!text) return "";
+
+    // Remove extra stars and markdown bold
+    let cleaned = text.replace(/\*\*/g, ''); // remove **
+    cleaned = cleaned.replace(/^\* /gm, ''); // remove leading *
+
+    // Replace numbered sections (1., 2., etc.) with bold section titles
+    cleaned = cleaned.replace(/^(\d+\.)\s*(.+)$/gm, '<div class="section-title">$1 $2</div>');
+
+    // Convert bullet points starting with * or - to <li>
+    cleaned = cleaned.replace(/^\s*-\s+(.*)$/gm, '<li>$1</li>');
+    cleaned = cleaned.replace(/^\s*\*\s+(.*)$/gm, '<li>$1</li>');
+
+    // Wrap consecutive <li> in <ul>
+    cleaned = cleaned.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+
+    // Optional: highlight keywords
+    cleaned = cleaned.replace(/\b(Strength|Weakness|Tips|Recommendation|Rating)\b/g, '<span class="highlight">$1</span>');
+
+    return cleaned;
+  }
+
+  document.getElementById("result").innerHTML = cleanAnalysis(analysis);
+</script>
+
+</body>
+</html>
